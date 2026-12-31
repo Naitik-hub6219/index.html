@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>For Someone Special ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:#080014;color:white;
+ font-family:Georgia,serif;
+ overflow:hidden;height:100vh;
+ display:grid;place-items:center;
+}
+canvas{position:fixed;inset:0;pointer-events:none}
+#stars{z-index:0}
+#fx{z-index:3}
+.scene{
+ position:relative;z-index:2;
+ width:100%;text-align:center;padding:20px;
+}
+h1{
+ font-size:clamp(35px,9vw,65px);
+ color:#ffb4d8;
+ text-shadow:0 0 15px #ff1493,0 0 40px #ff1493;
+ animation:glow 2s infinite alternate;
+}
+.year{
+ font-family:Arial,sans-serif;
+ font-weight:900;font-size:clamp(75px,20vw,135px);
+ letter-spacing:8px;
+ background:linear-gradient(90deg,#fff,#ff72c6,#ffe6a0);
+ color:transparent;background-clip:text;
+ text-shadow:0 0 30px #ff69b477;
+ animation:year 2s ease both;
+}
+p{line-height:1.8;color:#ffe0ef;margin:18px auto}
+button{
+ background:linear-gradient(45deg,#ff168c,#8a35ff);
+ border:1px solid #ffffff55;
+ color:white;padding:14px 28px;
+ border-radius:40px;font-size:16px;
+ cursor:pointer;margin-top:15px;
+ box-shadow:0 0 25px #ff168c88;
+ transition:.3s;
+}
+button:hover{transform:scale(1.1)}
+.hidden{display:none!important}
+#count{
+ font-size:clamp(90px,25vw,150px);
+ color:#ff9cdd;
+ text-shadow:0 0 50px #ff1493;
+}
+#letter{
+ max-width:420px;margin:auto;
+ padding:28px 22px;
+ background:linear-gradient(145deg,#fff0f7,#fbd0e8);
+ color:#7c2456;
+ border-radius:18px;
+ box-shadow:0 0 50px #ff69b4;
+ animation:letter 1s cubic-bezier(.2,1.5,.5,1);
+}
+#letter p{color:#7c2456}
+.heart{
+ position:fixed;bottom:-50px;
+ animation:floatUp linear forwards;
+ pointer-events:none;z-index:1;
+}
+.star{
+ position:fixed;
+ height:2px;width:90px;
+ background:linear-gradient(90deg,transparent,white);
+ animation:shoot 2s linear forwards;
+}
+@keyframes glow{
+ to{text-shadow:0 0 30px #ff1493,0 0 70px #ff1493}
+}
+@keyframes year{
+ from{opacity:0;transform:scale(3) rotate(-8deg)}
+ to{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes floatUp{
+ to{transform:translateY(-115vh) rotate(500deg);opacity:0}
+}
+@keyframes letter{
+ from{opacity:0;transform:translateY(100px) rotateX(60deg) scale(.4)}
+ to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}
+}
+@keyframes shoot{
+ from{transform:translate(-20vw,-20vh) rotate(35deg);opacity:1}
+ to{transform:translate(120vw,100vh) rotate(35deg);opacity:0}
+}
+@keyframes pulse{
+ 50%{transform:scale(1.2)}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="fx"></canvas>
+
+<div class="scene" id="intro">
+ <div style="font-size:50px;animation:pulse 1.5s infinite">✨</div>
+ <h1>Hey You...</h1>
+ <p>I made something special for you.<br>
+ Please stay for a little surprise. 💗</p>
+ <button onclick="start()">Open Your Surprise 💌</button>
+</div>
+
+<div class="scene hidden" id="countScene">
+ <h1>Get Ready...</h1>
+ <div id="count">3</div>
+ <p>Something magical is coming ✨</p>
+</div>
+
+<div class="scene hidden" id="celebrate">
+ <h1>Happy New Year</h1>
+ <div class="year">2027</div>
+ <p>
+ A brand new year. A thousand new dreams.<br>
+ And one person I really wanted to wish. ❤️
+ </p>
+ <button onclick="showLetter()">One More Surprise 💌</button>
+</div>
+
+<div class="scene hidden" id="letterScene">
+ <div id="letter">
+  <div style="font-size:45px">💗🌹💗</div>
+  <h2 style="margin:12px">To Someone Special...</h2>
+  <p>
+   I hope 2027 gives you every reason to smile.<br><br>
+   May your dreams come true, your heart stay
+   happy, and your days be filled with beautiful
+   moments.<br><br>
+   And if I could make one little wish this year...
+   it would be to become a reason behind
+   some of your smiles. 🥹❤️
+  </p>
+  <h3>Happy New Year 2027 ✨</h3>
+  <p>With lots of warm wishes 💕</p>
+ </div>
+ <button onclick="restart()">Watch Again ↻</button>
+</div>
+
+<script>
+// Starry sky
+const stars=document.getElementById('stars');
+const sctx=stars.getContext('2d');
+let dots=[];
+function resize(){
+ stars.width=innerWidth;stars.height=innerHeight;
+ fx.width=innerWidth;fx.height=innerHeight;
+}
+const fx=document.getElementById('fx');
+const ctx=fx.getContext('2d');
+resize();onresize=resize;
+for(let i=0;i<160;i++){
+ dots.push({x:Math.random(),y:Math.random(),r:Math.random()*2});
+}
+function starLoop(){
+ sctx.clearRect(0,0,stars.width,stars.height);
+ dots.forEach(d=>{
+  sctx.globalAlpha=.3+Math.random()*.7;
+  sctx.fillStyle='#fff';
+  sctx.beginPath();
+  sctx.arc(d.x*stars.width,d.y*stars.height,d.r,0,7);
+  sctx.fill();
+ });
+ requestAnimationFrame(starLoop);
+}
+starLoop();
+
+// Fireworks
+let sparks=[];
+function burst(x,y){
+ const color=['#ff70bc','#fff','#ffd76a','#c78aff'];
+ for(let i=0;i<85;i++){
+  let a=Math.random()*Math.PI*2;
+  let v=1+Math.random()*5;
+  sparks.push({
+   x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+   life:70,color:color[Math.floor(Math.random()*4)]
+  });
+ }
+}
+function fireworkLoop(){
+ ctx.clearRect(0,0,fx.width,fx.height);
+ sparks.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;
+  ctx.globalAlpha=Math.max(0,p.life/70);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ sparks=sparks.filter(p=>p.life>0);
+ requestAnimationFrame(fireworkLoop);
+}
+fireworkLoop();
+let fireworksTimer;
+function fireworks(){
+ burst(Math.random()*fx.width,Math.random()*fx.height*.65);
+}
+function bigShow(){
+ fireworks();
+ setTimeout(fireworks,300);
+ setTimeout(fireworks,600);
+}
+
+// Floating hearts
+setInterval(()=>{
+ const h=document.createElement('div');
+ h.className='heart';
+ h.textContent=['❤️','💗','💕','✨','🌹'][Math.floor(Math.random()*5)];
+ h.style.left=Math.random()*100+'vw';
+ h.style.fontSize=18+Math.random()*28+'px';
+ h.style.animationDuration=4+Math.random()*5+'s';
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),9500);
+},350);
+
+// Shooting stars
+setInterval(()=>{
+ const st=document.createElement('div');
+ st.className='star';
+ st.style.top=Math.random()*50+'vh';
+ st.style.left='-100px';
+ document.body.appendChild(st);
+ setTimeout(()=>st.remove(),2000);
+},1800);
+
+// Scenes
+function hideAll(){
+ ['intro','countScene','celebrate','letterScene'].forEach(id=>
+ document.getElementById(id).classList.add('hidden'));
+}
+function start(){
+ hideAll();
+ document.getElementById('countScene').classList.remove('hidden');
+ let n=3;
+ document.getElementById('count').textContent=n;
+ const timer=setInterval(()=>{
+  n--;
+  if(n>0){
+   document.getElementById('count').textContent=n;
+  }else{
+   clearInterval(timer);
+   document.getElementById('count').textContent='✨';
+   setTimeout(()=>{
+    hideAll();
+    document.getElementById('celebrate').classList.remove('hidden');
+    bigShow();
+    fireworksTimer=setInterval(bigShow,1800);
+   },600);
+  }
+ },1000);
+}
+function showLetter(){
+ hideAll();
+ document.getElementById('letterScene').classList.remove('hidden');
+ bigShow();
+}
+function restart(){
+ clearInterval(fireworksTimer);
+ hideAll();
+ document.getElementById('intro').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
